@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<link rel="stylesheet"
+      href="https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css"/>
+
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <!-- Page Title & Breadcrumb -->
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Chỉnh Sửa Người Dùng</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+                    <ol class="breadcrumb">
+                        <li><a th:href="@{/warehouses/list}">Kho</a></li>
+                        <li class="active">Chỉnh Sửa</li>
+                    </ol>
+                </div>
+            </div>
+            <!-- Form -->
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="white-box">
+                        <h3 class="box-title">Cập Nhật Thông Tin Người Dùng</h3>
+                        <form th:action="@{|/warehouses/edit/${id}|}"
+                              th:object="${warehouse}"
+                              method="post"
+                              class="form-material form-horizontal">
+
+                            <!-- <--- CHỖ SỬA: Không dùng th:field="*{id}" vì DTO không có id --->
+                            <!-- Nếu bạn muốn gửi id như một param (không bắt buộc), dùng input bình thường: -->
+                            <input type="hidden" name="id" th:value="${id}"/>
+
+                            <!-- Tên kho -->
+                            <div class="form-group">
+                                <label class="col-md-12">Tên kho</label>
+                                <div class="col-md-12">
+                                    <input type="text" th:field="*{name}" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <!-- Địa chỉ -->
+                            <div class="form-group">
+                                <label class="col-md-12">Địa chỉ</label>
+                                <div class="col-md-12">
+                                    <input type="text" th:field="*{address}" class="form-control">
+                                </div>
+                            </div>
+
+                            <!-- Khu vực -->
+                            <div class="form-group">
+                                <label class="col-md-12">Khu vực</label>
+                                <div class="col-md-12">
+                                    <input type="text" th:field="*{region}" class="form-control">
+                                </div>
+                            </div>
+
+                            <!-- Bản đồ -->
+                            <div class="form-group">
+                                <label class="col-md-12">Chọn vị trí trên bản đồ</label>
+                                <div class="col-md-12">
+                                    <div id="map"
+                                         style="height: 600px; width: 100%; border: 2px solid #ccc; border-radius: 8px;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Tọa độ (DTO có lat/lng nên dùng th:field được) -->
+                            <input type="hidden" th:field="*{lat}" id="lat">
+                            <input type="hidden" th:field="*{lng}" id="lng">
+
+                            <br>
+                            <button type="submit" class="btn btn-success">Cập nhật kho</button>
+                            <a th:href="@{/warehouses/list}" class="btn btn-default">Quay lại</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer class="footer text-center"> 2025 &copy; Smart Deport</footer>
+    </div>
+</div>
+
+<!-- Nhúng JS -->
+<div th:replace="common/fragments :: js-scripts"></div>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js"></script>
+<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const latInput = document.getElementById("lat");
+        const lngInput = document.getElementById("lng");
+
+        let currentLat = parseFloat(latInput.value) || 21.0278; // Mặc định Hà Nội
+        let currentLng = parseFloat(lngInput.value) || 105.8342;
+
+        const map = L.map('map', {
+            fullscreenControl: true,
+            fullscreenControlOptions: {position: 'topleft'}
+        }).setView([currentLat, currentLng], 15);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 22,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        let marker;
+        if (latInput.value && lngInput.value) {
+            marker = L.marker([currentLat, currentLng]).addTo(map);
+        }
+
+        const geocoder = L.Control.geocoder({
+            defaultMarkGeocode: false
+        })
+            .on('markgeocode', function (e) {
+                const latlng = e.geocode.center;
+                map.setView(latlng, 17);
+                if (marker) marker.remove();
+                marker = L.marker(latlng).addTo(map);
+                latInput.value = latlng.lat;
+                lngInput.value = latlng.lng;
+            })
+            .addTo(map);
+
+        map.on('click', function (e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+            if (marker) marker.remove();
+            marker = L.marker([lat, lng]).addTo(map);
+            latInput.value = lat;
+            lngInput.value = lng;
+        });
+    });
+</script>
+
+</body>
+</html>

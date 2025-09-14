@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="common/fragments::head"></head>
+
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Thêm Người Dùng</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+                    <a href="https://themeforest.net/item/elite-admin-responsive-dashboard-web-app-kit-/16750820" target="_blank" class="btn btn-danger pull-right m-l-20 btn-rounded btn-outline hidden-xs hidden-sm waves-effect waves-light">Buy Now</a>
+                    <ol class="breadcrumb">
+                        <li><a href="/index">Smart Deport</a></li>
+                        <li class="active">Thêm Người Dùng</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="white-box">
+                        <h3 class="box-title">Thêm Người Dùng</h3>
+                        <form th:action="@{/users/create}" th:object="${userForm}" method="post" class="form-material form-horizontal">
+                            <!-- Thêm token CSRF -->
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                            <!-- Họ và tên -->
+                            <div class="form-group">
+                                <label class="col-md-12" for="fullName">Họ và tên</label>
+                                <div class="col-md-12">
+                                    <input type="text" id="fullName" th:field="*{fullName}" class="form-control" placeholder="Nhập họ và tên" required>
+                                    <div class="text-danger" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="form-group">
+                                <label class="col-md-12" for="email">Email</label>
+                                <div class="col-md-12">
+                                    <input type="email" id="email" th:field="*{email}" class="form-control" placeholder="Nhập email" required>
+                                    <div class="text-danger" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                                </div>
+                            </div>
+
+                            <!-- Mật khẩu -->
+                            <div class="form-group">
+                                <label class="col-md-12" for="password">Mật khẩu</label>
+                                <div class="col-md-12">
+                                    <input type="password" id="password" th:field="*{password}" class="form-control" placeholder="Nhập mật khẩu" required>
+                                    <div class="text-danger" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                                </div>
+                            </div>
+
+                            <!-- Số điện thoại -->
+                            <div class="form-group">
+                                <label class="col-md-12" for="phone">Số điện thoại</label>
+                                <div class="col-md-12">
+                                    <input type="text" id="phone" th:field="*{phone}" class="form-control" placeholder="Nhập số điện thoại">
+                                </div>
+                            </div>
+
+                            <!-- Vai trò -->
+                            <div class="form-group">
+                                <label class="col-sm-12">Vai trò</label>
+                                <div class="col-sm-12">
+                                    <select th:field="*{role}" class="form-control">
+                                        <option value="ADMIN">ADMIN</option>
+                                        <option value="MANAGER">MANAGER</option>
+                                        <option value="DRIVER">DRIVER</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Trạng thái -->
+                            <div class="form-group">
+                                <label class="col-sm-12">Trạng thái</label>
+                                <div class="col-sm-12">
+                                    <select th:field="*{status}" class="form-control">
+                                        <option value="ACTIVE">ACTIVE</option>
+                                        <option value="INACTIVE">INACTIVE</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Nút Submit -->
+                            <button type="submit" class="btn btn-info waves-effect waves-light m-r-10">Lưu</button>
+                            <a th:href="@{/users/list}" class="btn btn-inverse waves-effect waves-light">Quay lại</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- /.container-fluid -->
+        <footer class="footer text-center">2025 &copy; Smart Deport</footer>
+    </div>
+    <!-- /#page-wrapper -->
+</div>
+<!-- /#wrapper -->
+<!-- Nhúng JS dùng chung -->
+<div th:replace="common/fragments::js-scripts"></div>
+</body>
+</html>

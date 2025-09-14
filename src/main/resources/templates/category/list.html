@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="common/fragments::head"></head>
+
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+
+            <!-- Tiêu đề trang -->
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Danh sách danh mục</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+                    <a th:href="@{/category/create}"
+                       class="btn btn-success pull-right m-l-20 btn-rounded waves-effect waves-light">
+                        <i class="fa fa-plus"></i> Thêm danh mục
+                    </a>
+                    <ol class="breadcrumb">
+                        <li><a th:href="@{/}">Dashboard</a></li>
+                        <li class="active">Categories</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Danh sách danh mục -->
+            <div class="row">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <div class="white-box" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                        <table class="table table-hover" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                            <tr style="background-color: #f8f9fa; font-weight: 600; color: #333;">
+                                <th style="padding: 15px;">ID</th>
+                                <th style="padding: 15px;">Tên danh mục</th>
+                                <th style="padding: 15px;">Ghi chú</th>
+                                <th style="padding: 15px;">Hành động</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="c : ${categories}" style="transition: background-color 0.3s;">
+                                <td style="padding: 15px;" th:text="${c.id}"></td>
+                                <td style="padding: 15px;" th:text="${c.name ?: 'Không có tên'}"></td>
+                                <td style="padding: 15px;" th:text="${c.note ?: 'Không có ghi chú'}"></td>
+                                <td style="padding: 15px;">
+                                    <a th:href="@{/category/edit/{id}(id=${c.id})}"
+                                       class="btn btn-info btn-sm btn-rounded waves-effect waves-light"
+                                       title="Sửa" style="margin-right: 10px;">
+                                        <i class="ti-marker-alt"></i> Sửa
+                                    </a>
+                                    <a th:href="@{/category/delete/{id}(id=${c.id})}"
+                                       onclick="return confirm('Xóa danh mục này?')"
+                                       class="btn btn-danger btn-sm btn-rounded waves-effect waves-light"
+                                       title="Xóa">
+                                        <i class="ti-trash"></i> Xóa
+                                    </a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- /row -->
+        </div>
+        <!-- /.container-fluid -->
+
+        <footer class="footer text-center">
+            2017 &copy; Elite Admin brought to you by themedesigner.in
+        </footer>
+    </div>
+    <!-- /#page-wrapper -->
+</div>
+
+<!-- Nhúng JS dùng chung -->
+<div th:replace="common/fragments::js-scripts"></div>
+
+<!-- Thêm CSS inline cho hover effect -->
+<style>
+    .table-hover tbody tr:hover {
+        background-color: #f1f3f5;
+    }
+    .btn-rounded {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+</style>
+
+</body>
+</html>

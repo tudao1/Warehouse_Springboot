@@ -1,0 +1,641 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <link rel="icon" type="image/png" sizes="16x16" th:href="@{/plugins/images/favicon.png}">
+    <title>Smart Deport</title>
+
+    <!-- Bootstrap Core CSS -->
+    <link th:href="@{/bootstrap/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <link th:href="@{/plugins/bower_components/bootstrap-extension/css/bootstrap-extension.css}" rel="stylesheet">
+
+    <!-- Menu CSS -->
+    <link th:href="@{/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.css}" rel="stylesheet">
+
+    <!-- Morris CSS -->
+    <link th:href="@{/plugins/bower_components/morrisjs/morris.css}" rel="stylesheet">
+
+    <!-- Animation CSS -->
+    <link th:href="@{/css/animate.css}" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+
+    <!-- Color CSS -->
+    <link th:href="@{/css/colors/megna.css}" id="theme" rel="stylesheet">
+    <link th:href="@{https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css}" rel="stylesheet">
+
+
+    <!-- HTML5 Shim and Respond.js IE8 support -->
+    <!--[if lt IE 9]>
+    <script th:src="@{https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js}"></script>
+    <script th:src="@{https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js}"></script>
+    <![endif]-->
+</head>
+
+<!-- Navigation -->
+<nav class="navbar navbar-default navbar-static-top m-b-0" th:fragment="nav">
+    <div class="navbar-header">
+        <!-- Toggle button -->
+        <a class="navbar-toggle hidden-sm hidden-md hidden-lg" href="javascript:void(0)"
+           data-toggle="collapse" data-target=".navbar-collapse"><i class="ti-menu"></i></a>
+
+        <!-- Logo -->
+        <div class="top-left-part">
+            <a class="logo" th:href="@{/index}">
+                <b>
+                    <img th:src="@{/plugins/images/eliteadmin-logo.png}" alt="home"/>
+                </b>
+                <span class="hidden-xs"><strong>SMART</strong>DEPORT</span>
+            </a>
+        </div>
+
+        <!-- Fragment định nghĩa -->
+        <ul th:fragment="navbar" class="nav navbar-top-links navbar-left hidden-xs">
+            <li>
+                <a href="javascript:void(0)" class="open-close hidden-xs waves-effect waves-light">
+                    <i class="icon-arrow-left-circle ti-menu"></i>
+                </a>
+            </li>
+            <li>
+                <form role="search" class="app-search hidden-xs" th:action="${searchAction}" method="get">
+                    <input type="text" name="keyword" th:value="${keyword ?: ''}" th:placeholder="${searchPlaceholder}" class="form-control"/>
+                    <button type="submit"><i class="fa fa-search"></i></button>
+                </form>
+            </li>
+        </ul>
+
+        <!-- Right Navbar -->
+        <ul class="nav navbar-top-links navbar-right pull-right">
+            <!-- Messages -->
+            <li class="dropdown">
+                <a class="dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="#">
+                    <i class="icon-envelope"></i>
+                    <div class="notify"><span class="heartbit"></span><span class="point"></span></div>
+                </a>
+                <ul class="dropdown-menu mailbox animated bounceInDown">
+                    <li>
+                        <div class="drop-title">You have 4 new messages</div>
+                    </li>
+                    <li>
+                        <div class="message-center">
+                            <a href="#">
+                                <div class="user-img">
+                                    <img th:src="@{/plugins/images/users/pawandeep.jpg}" alt="user" class="img-circle">
+                                    <span class="profile-status online pull-right"></span>
+                                </div>
+                                <div class="mail-contnet">
+                                    <h5>Pavan kumar</h5>
+                                    <span class="mail-desc">Just see my admin!</span>
+                                    <span class="time">9:30 AM</span>
+                                </div>
+                            </a>
+                            <!-- Bạn có thể lặp tương tự cho các item khác -->
+                        </div>
+                    </li>
+                    <li>
+                        <a class="text-center" href="javascript:void(0);">
+                            <strong>See all notifications</strong> <i class="fa fa-angle-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            <!-- User Profile -->
+            <li class="dropdown">
+                <a class="dropdown-toggle profile-pic" data-toggle="dropdown" href="#">
+                    <img th:src="@{/plugins/images/users/d1.jpg}" alt="user-img" width="36" class="img-circle">
+                    <b class="hidden-xs" th:text="${username}">Dr. Steave</b>
+                    <small class="hidden-xs" th:text="${role}">ROLE_USER</small>
+                </a>
+                <ul class="dropdown-menu dropdown-user animated flipInY">
+                    <li>
+                        <a th:href="@{/users/profile/__${#authentication.principal.username}__}">
+                            <i class="ti-user"></i> Hồ sơ của tôi
+                        </a>
+                    </li>
+                    <li><a href="#"><i class="ti-email"></i> Inbox</a></li>
+                    <li><a href="#"><i class="ti-settings"></i> Account Setting</a></li>
+                    <li><form th:action="@{/auth/logout}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <a href="#" onclick="this.closest('form').submit(); return false;" style="display: block; padding: 3px 20px; color: #333;">
+                            <i class="fa fa-power-off"></i> Logout
+                        </a>
+                    </form></li>
+                </ul>
+            </li>
+
+            <!-- Settings -->
+            <li class="right-side-toggle">
+                <a class="waves-effect waves-light" href="javascript:void(0)">
+                    <i class="ti-settings"></i>
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+
+<!-- Left navbar-header -->
+
+<div class="navbar-default sidebar" role="navigation" th:fragment="div-left-nav">
+    <div class="sidebar-nav navbar-collapse slimscrollsidebar">
+        <ul class="nav" id="side-menu">
+            <li class="sidebar-search hidden-sm hidden-md hidden-lg">
+                <!-- input-group -->
+                <div class="input-group custom-search-form">
+                    <input type="text" class="form-control" placeholder="Search..."> <span class="input-group-btn">
+            <button class="btn btn-default" type="button"> <i class="fa fa-search"></i> </button>
+            </span></div>
+                <!-- /input-group -->
+            </li>
+            <li class="user-pro">
+                <a href="#" class="waves-effect"><img th:src="@{/plugins/images/users/d1.jpg}" alt="user-img" class="img-circle">
+                    <span class="hide-menu" th:text="${username} ?: 'Người Dùng'">Người Dùng<span class="fa arrow"></span></span>                </a>
+<!--                <ul class="nav nav-second-level">-->
+<!--                    <li><a href="javascript:void(0)"><i class="ti-user"></i> My Profile</a></li>-->
+<!--                    <li><a href="javascript:void(0)"><i class="ti-email"></i> Inbox</a></li>-->
+<!--                    <li><a href="javascript:void(0)"><i class="ti-settings"></i> Account Setting</a></li>-->
+<!--                    <li><a href="javascript:void(0)"><i class="fa fa-power-off"></i> Logout</a></li>-->
+<!--                </ul>-->
+            </li>   
+            <li><a th:href="@{/index}" class="waves-effect"><i class="fa-solid fa-house"></i> <span
+                    class="hide-menu">Dashboard</span></a></li>
+            <li><a href="javascript:void(0);" class="waves-effect"><i class="fa-solid fa-people-group"></i> <span
+                    class="hide-menu"> Quản Lý Người Dùng  <span class="fa arrow"></span></span></a>
+                <ul class="nav nav-second-level">
+                    <li><a th:href="@{/users/list}">Danh Sách Người Dùng</a></li>
+                    <li><a th:href="@{/users/create}">Thêm Người Dùng</a></li>
+                </ul>
+            </li>
+            <li><a href="javascript:void(0);" class="waves-effect"><i class="fa-solid fa-warehouse"></i> <span
+                    class="hide-menu">Quản Lý Kho<span class="fa arrow"></span></span></a>
+                <ul class="nav nav-second-level">
+                    <li><a th:href="@{/warehouses/list}">Danh Sách Kho</a></li>
+                    <li><a th:href="@{/warehouses/create}">Thêm Kho</a></li>
+                    <li><a th:href="@{/warehouses/map}">Xem Vị Trí Các Kho Trên Bản Đồ</a></li>
+                    <li><a th:href="@{/stocks/list}">Các Sản Phẩm Trong Kho </a></li>
+                </ul>
+            </li>
+            <li><a href="javascript:void(0);" class="waves-effect"><i class="fa-solid fa-chart-simple"></i> <span
+                    class="hide-menu"> Đơn Hàng <span class="fa arrow"></span></span></a>
+                <ul class="nav nav-second-level">
+                    <li><a th:href="@{/orders/list}">Danh Sách Đơn Hàng</a></li>
+                    <li><a href="income-report.html">Income Report</a></li>
+                    <li><a href="sales-report.html">Sales Report</a></li>
+                </ul>
+            </li>
+            <li><a href="javascript:void(0);" class="waves-effect"><i class="fa-solid fa-car"></i> <span
+                    class="hide-menu"> Quản Lý Tài Xế  <span class="fa arrow"></span></span></a>
+                <ul class="nav nav-second-level">
+                    <li><a th:href="@{/drivers/list}">Danh Sách Tài Xế</a></li>
+                    <li><a th:href="@{/drivers/create}">Thêm Tài Xế</a></li>
+                    <li><a th:href="@{/drivers/map}">Vị Trí Các Tài Xế</a></li>
+<!--                    <li><a href="patient-profile.html">Patient Profile</a></li>-->
+                </ul>
+            </li>
+            <li><a href="javascript:void(0);" class="waves-effect"><i class="fa-solid fa-bag-shopping"></i><span
+                    class="hide-menu"> Quản Lý Sản Phẩm  <span class="fa arrow"></span></span></a>
+                <ul class="nav nav-second-level">
+                    <li><a th:href="@{/products/list}">Danh Sách Sản Phẩm</a></li>
+                    <li><a th:href="@{/products/create}">Thêm Sản Phẩm</a></li>
+                    <li><a th:href="@{/category/list}">Danh Mục Sản Phẩm</a></li>
+                    <!--                    <li><a href="edit-patient.html">Edit Patient</a></li>-->
+                    <!--                    <li><a href="patient-profile.html">Patient Profile</a></li>-->
+                </ul>
+            </li>
+
+            <li><a href="javascript:void(0);" class="waves-effect"><i class="fa-solid fa-cart-flatbed"></i> <span
+                    class="hide-menu"> Tồn Kho  <span class="fa arrow"></span></span></a>
+                <ul class="nav nav-second-level">
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="add-payments.html">Add Payment</a></li>
+                    <li><a href="patient-invoice.html">Patient Invoice</a></li>
+                </ul>
+            </li>
+            <li><a href="javascript:void(0);" class="waves-effect"><i class="fa-solid fa-paper-plane"></i> <span
+                    class="hide-menu"> Vận Chuyển  <span class="fa arrow"></span></span></a>
+                <ul class="nav nav-second-level">
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="add-payments.html">Add Payment</a></li>
+                    <li><a href="patient-invoice.html">Patient Invoice</a></li>
+                </ul>
+            </li>
+            <li><a href="javascript:void(0);" class="waves-effect"><i class="fa-solid fa-credit-card"></i> <span
+                    class="hide-menu"> Thanh Toán  <span class="fa arrow"></span></span></a>
+                <ul class="nav nav-second-level">
+                    <li><a href="payments.html">Payments</a></li>
+                    <li><a href="add-payments.html">Add Payment</a></li>
+                    <li><a href="patient-invoice.html">Patient Invoice</a></li>
+                </ul>
+            </li>
+
+        </ul>
+    </div>
+</div>
+<!-- Left navbar-header end -->
+<div id="page-wrapper" th:fragment="div-right">
+    <div class="container-fluid">
+        <div class="row bg-title">
+            <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                <h4 class="page-title">Hospital Dashboard</h4>
+            </div>
+            <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12"><a
+                    href="https://themeforest.net/item/elite-admin-responsive-dashboard-web-app-kit-/16750820"
+                    target="_blank"
+                    class="btn btn-danger pull-right m-l-20 btn-rounded btn-outline hidden-xs hidden-sm waves-effect waves-light">Buy
+                Now</a>
+                <ol class="breadcrumb">
+                    <li><a href="index.html">Hospital</a></li>
+                    <li class="active">Dashboard</li>
+                </ol>
+            </div>
+            <!-- /.col-lg-12 -->
+        </div>
+        <!--row -->
+        <div class="row">
+            <div class="col-md-3 col-sm-6">
+                <div class="white-box">
+                    <div class="r-icon-stats">
+                        <i class="ti-user bg-megna"></i>
+                        <div class="bodystate">
+                            <h4>370</h4>
+                            <span class="text-muted">New Patient</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="white-box">
+                    <div class="r-icon-stats">
+                        <i class="ti-shopping-cart bg-info"></i>
+                        <div class="bodystate">
+                            <h4>342</h4>
+                            <span class="text-muted">OPD Patient</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="white-box">
+                    <div class="r-icon-stats">
+                        <i class="ti-wallet bg-success"></i>
+                        <div class="bodystate">
+                            <h4>13</h4>
+                            <span class="text-muted">Today's Ops.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="white-box">
+                    <div class="r-icon-stats">
+                        <i class="ti-wallet bg-inverse"></i>
+                        <div class="bodystate">
+                            <h4>$34650</h4>
+                            <span class="text-muted">Hospital Earning</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--/row -->
+        <!-- .row -->
+        <div class="row">
+            <div class="col-md-4 col-sm-12 col-xs-12">
+                <div class="white-box">
+                    <h3 class="box-title"><small class="pull-right m-t-10 text-success"><i
+                            class="fa fa-sort-asc"></i> 18% High then last month</small> New Patient</h3>
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <h6>Overall</h6>
+                            <b>80.40%</b></div>
+                        <div class="stat-item">
+                            <h6>Montly</h6>
+                            <b>15.40%</b></div>
+                        <div class="stat-item">
+                            <h6>Day</h6>
+                            <b>5.50%</b></div>
+                    </div>
+                    <div id="sparkline8" class="minus-mar"></div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12 col-xs-12">
+                <div class="white-box">
+                    <h3 class="box-title"><small class="pull-right m-t-10 text-danger"><i
+                            class="fa fa-sort-desc"></i> 18% less then last month</small>OPD Patients</h3>
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <h6>Overall</h6>
+                            <b>80.40%</b></div>
+                        <div class="stat-item">
+                            <h6>Montly</h6>
+                            <b>15.40%</b></div>
+                        <div class="stat-item">
+                            <h6>Day</h6>
+                            <b>5.50%</b></div>
+                    </div>
+                    <div id="sparkline9" class="minus-mar"></div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12 col-xs-12">
+                <div class="white-box">
+                    <h3 class="box-title"><small class="pull-right m-t-10 text-success"><i
+                            class="fa fa-sort-asc"></i> 18% High then last month</small>Treatment</h3>
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <h6>Overall Growth</h6>
+                            <b>80.40%</b></div>
+                        <div class="stat-item">
+                            <h6>Montly</h6>
+                            <b>15.40%</b></div>
+                        <div class="stat-item">
+                            <h6>Day</h6>
+                            <b>5.50%</b></div>
+                    </div>
+                    <div id="sparkline10" class="minus-mar"></div>
+                </div>
+            </div>
+        </div>
+        <!-- /.row -->
+        <!--row -->
+        <div class="row">
+            <div class="col-md-6 col-lg-6 col-sm-12 col-xs-12">
+                <div class="white-box">
+                    <h3 class="box-title">Patients In</h3>
+                    <ul class="list-inline text-center">
+                        <li>
+                            <h5><i class="fa fa-circle m-r-5" style="color: #00bfc7;"></i>OPD</h5>
+                        </li>
+                        <li>
+                            <h5><i class="fa fa-circle m-r-5" style="color: #b4becb;"></i>ICU</h5>
+                        </li>
+                    </ul>
+                    <div id="morris-area-chart1" style="height: 370px;"></div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-6 col-sm-12 col-xs-12">
+                <div class="white-box">
+                    <h3 class="box-title">Hospital Earning</h3>
+                    <ul class="list-inline text-center">
+                        <li>
+                            <h5><i class="fa fa-circle m-r-5" style="color: #00bfc7;"></i>OPD</h5>
+                        </li>
+                        <li>
+                            <h5><i class="fa fa-circle m-r-5" style="color: #b4becb;"></i>ICU</h5>
+                        </li>
+                    </ul>
+                    <div id="morris-area-chart2" style="height: 370px;"></div>
+                </div>
+            </div>
+        </div>
+        <!-- row -->
+        <!-- /row -->
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="white-box">
+                    <h3 class="box-title m-b-0">New Patient List</h3>
+                    <p class="text-muted">this is the sample data here for crm</p>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Username</th>
+                                <th>Diseases</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>Deshmukh</td>
+                                <td>Prohaska</td>
+                                <td>@Genelia</td>
+                                <td><span class="label label-danger">Fever</span></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>Deshmukh</td>
+                                <td>Gaylord</td>
+                                <td>@Ritesh</td>
+                                <td><span class="label label-info">Cancer</span></td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>Sanghani</td>
+                                <td>Gusikowski</td>
+                                <td>@Govinda</td>
+                                <td><span class="label label-warning">Lakva</span></td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>Roshan</td>
+                                <td>Rogahn</td>
+                                <td>@Hritik</td>
+                                <td><span class="label label-success">Dental</span></td>
+                            </tr>
+                            <tr>
+                                <td>5</td>
+                                <td>Joshi</td>
+                                <td>Hickle</td>
+                                <td>@Maruti</td>
+                                <td><span class="label label-info">Cancer</span></td>
+                            </tr>
+                            <tr>
+                                <td>6</td>
+                                <td>Nigam</td>
+                                <td>Eichmann</td>
+                                <td>@Sonu</td>
+                                <td><span class="label label-success">Dental</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="white-box">
+                    <h3 class="box-title m-b-0">Laboratory Test</h3>
+                    <p class="text-muted">this is the sample data here for crm</p>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>ECG</th>
+                                <th>Result</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>Genelia Deshmukh</td>
+                                <td><span class="peity-line" data-width="120"
+                                          data-peity='{ "fill": ["#01c0c8"], "stroke":["#01c0c8"]}'
+                                          data-height="40">0,-3,-2,-4,-5,-4,-3,-2,-5,-1</span></td>
+                                <td><span class="text-danger text-semibold"><i class="fa fa-level-down"
+                                                                               aria-hidden="true"></i> 28.76%</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>Ajay Devgan</td>
+                                <td><span class="peity-line" data-width="120"
+                                          data-peity='{ "fill": ["#01c0c8"], "stroke":["#01c0c8"]}'
+                                          data-height="40">0,-1,-1,-2,-3,-1,-2,-3,-1,-2</span></td>
+                                <td><span class="text-warning text-semibold"><i class="fa fa-level-down"
+                                                                                aria-hidden="true"></i> 8.55%</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>Hrithik Roshan</td>
+                                <td><span class="peity-line" data-width="120"
+                                          data-peity='{ "fill": ["#01c0c8"], "stroke":["#01c0c8"]}'
+                                          data-height="40">0,3,6,1,2,4,6,3,2,1</span></td>
+                                <td><span class="text-success text-semibold"><i class="fa fa-level-up"
+                                                                                aria-hidden="true"></i> 58.56%</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>Steve Gection</td>
+                                <td><span class="peity-line" data-width="120"
+                                          data-peity='{ "fill": ["#01c0c8"], "stroke":["#01c0c8"]}'
+                                          data-height="40">0,3,6,4,5,4,7,3,4,2</span></td>
+                                <td><span class="text-info text-semibold"><i class="fa fa-level-up"
+                                                                             aria-hidden="true"></i> 35.76%</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- /.row -->
+        <!-- .right-sidebar -->
+        <div class="right-sidebar">
+            <div class="slimscrollright">
+                <div class="rpanel-title"> Service Panel <span><i class="ti-close right-side-toggle"></i></span>
+                </div>
+                <div class="r-panel-body">
+                    <ul>
+                        <li><b>Layout Options</b></li>
+                        <li>
+                            <div class="checkbox checkbox-info">
+                                <input id="checkbox1" type="checkbox" class="fxhdr">
+                                <label for="checkbox1"> Fix Header </label>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="checkbox checkbox-warning">
+                                <input id="checkbox2" type="checkbox" class="fxsdr">
+                                <label for="checkbox2"> Fix Sidebar </label>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="checkbox checkbox-success">
+                                <input id="checkbox4" type="checkbox" class="open-close">
+                                <label for="checkbox4"> Toggle Sidebar </label>
+                            </div>
+                        </li>
+                    </ul>
+                    <ul id="themecolors" class="m-t-20">
+                        <li><b>With Light sidebar</b></li>
+                        <li><a href="javascript:void(0)" theme="default" class="default-theme">1</a></li>
+                        <li><a href="javascript:void(0)" theme="green" class="green-theme">2</a></li>
+                        <li><a href="javascript:void(0)" theme="gray" class="yellow-theme">3</a></li>
+                        <li><a href="javascript:void(0)" theme="blue" class="blue-theme">4</a></li>
+                        <li><a href="javascript:void(0)" theme="purple" class="purple-theme">5</a></li>
+                        <li><a href="javascript:void(0)" theme="megna" class="megna-theme working">6</a></li>
+                        <li><b>With Dark sidebar</b></li>
+                        <br/>
+                        <li><a href="javascript:void(0)" theme="default-dark" class="default-dark-theme">7</a></li>
+                        <li><a href="javascript:void(0)" theme="green-dark" class="green-dark-theme">8</a></li>
+                        <li><a href="javascript:void(0)" theme="gray-dark" class="yellow-dark-theme">9</a></li>
+                        <li><a href="javascript:void(0)" theme="blue-dark" class="blue-dark-theme">10</a></li>
+                        <li><a href="javascript:void(0)" theme="purple-dark" class="purple-dark-theme">11</a></li>
+                        <li><a href="javascript:void(0)" theme="megna-dark" class="megna-dark-theme">12</a></li>
+                    </ul>
+                    <ul class="m-t-20 chatonline">
+                        <li><b>Chat option</b></li>
+                        <li>
+                            <a href="javascript:void(0)"><img src="../plugins/images/users/varun.jpg" alt="user-img"
+                                                              class="img-circle"> <span>Varun Dhavan <small
+                                    class="text-success">online</small></span></a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><img src="../plugins/images/users/genu.jpg" alt="user-img"
+                                                              class="img-circle"> <span>Genelia Deshmukh <small
+                                    class="text-warning">Away</small></span></a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><img src="../plugins/images/users/ritesh.jpg"
+                                                              alt="user-img" class="img-circle">
+                                <span>Ritesh Deshmukh <small
+                                        class="text-danger">Busy</small></span></a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><img src="../plugins/images/users/arijit.jpg"
+                                                              alt="user-img" class="img-circle">
+                                <span>Arijit Sinh <small class="text-muted">Offline</small></span></a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><img src="../plugins/images/users/govinda.jpg"
+                                                              alt="user-img" class="img-circle">
+                                <span>Govinda Star <small
+                                        class="text-success">online</small></span></a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><img src="../plugins/images/users/hritik.jpg"
+                                                              alt="user-img" class="img-circle">
+                                <span>John Abraham<small class="text-success">online</small></span></a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><img src="../plugins/images/users/john.jpg" alt="user-img"
+                                                              class="img-circle"> <span>Hritik Roshan<small
+                                    class="text-success">online</small></span></a>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0)"><img src="../plugins/images/users/pawandeep.jpg"
+                                                              alt="user-img" class="img-circle">
+                                <span>Pwandeep rajan <small
+                                        class="text-success">online</small></span></a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- /.right-sidebar -->
+    </div>
+    <!-- /.container-fluid -->
+    <footer class="footer text-center"> 2025 &copy; Smart Deport</footer>
+</div>
+
+<!-- /#page-wrapper -->
+<th:block th:fragment="js-scripts">
+    <script th:src="@{/plugins/bower_components/jquery/dist/jquery.min.js}"></script>
+    <script th:src="@{/bootstrap/dist/js/tether.min.js}"></script>
+    <script th:src="@{/bootstrap/dist/js/bootstrap.min.js}"></script>
+    <script th:src="@{/plugins/bower_components/bootstrap-extension/js/bootstrap-extension.min.js}"></script>
+    <script th:src="@{/plugins/bower_components/sidebar-nav/dist/sidebar-nav.min.js}"></script>
+    <script th:src="@{/js/jquery.slimscroll.js}"></script>
+    <script th:src="@{/js/waves.js}"></script>
+    <script th:src="@{/plugins/bower_components/raphael/raphael-min.js}"></script>
+    <script th:src="@{/plugins/bower_components/morrisjs/morris.js}"></script>
+    <script th:src="@{/plugins/bower_components/jquery-sparkline/jquery.sparkline.min.js}"></script>
+    <script th:src="@{/plugins/bower_components/peity/jquery.peity.min.js}"></script>
+    <script th:src="@{/plugins/bower_components/peity/jquery.peity.init.js}"></script>
+    <script th:src="@{/js/custom.min.js}"></script>
+    <script th:src="@{/js/dashboard1.js}"></script>
+    <script th:src="@{/plugins/bower_components/styleswitcher/jQuery.style.switcher.js}"></script>
+</th:block>
+
+<!-- /#wrapper -->
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html >
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="common/fragments::head"></head>
+
+
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Người Dùng</h4> </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12"> <a href="https://themeforest.net/item/elite-admin-responsive-dashboard-web-app-kit-/16750820" target="_blank" class="btn btn-danger pull-right m-l-20 btn-rounded btn-outline hidden-xs hidden-sm waves-effect waves-light">Buy Now</a>
+                    <ol class="breadcrumb">
+                        <li><a href="#">SMARTDEPORT</a></li>
+                        <li class="active">Người Dùng</li>
+                    </ol>
+                </div>
+                <!-- /.col-lg-12 -->
+            </div>
+            <!-- Hiển thị thông báo -->
+            <div th:if="${message}" class="alert alert-success" role="alert" style="margin-bottom: 15px;">
+                <span th:text="${message}"></span>
+            </div>
+            <!-- .row -->
+            <div class="row">
+                <!-- .col -->
+                <div class="col-md-4 col-sm-4" th:each="user : ${users}">
+                    <div class="white-box">
+                        <div class="row">
+                            <div class="col-md-4 col-sm-4 text-center">
+                                <a th:href="@{'/users/profile/' + ${user.id}}"><img src="../plugins/images/users/d1.jpg" alt="user" class="img-circle img-responsive"></a>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <h3 class="box-title m-b-0" th:text="${user.fullName}"></h3> <small th:text="${user.role}"></small>
+                                <p>
+                                <address>
+                                    <span th:text="${user.status}"></span>
+                                    <br/>
+                                    <br/>
+                                    <abbr title="Phone">P:</abbr> <span th:text="${user.phone}"></span>
+                                </address>
+                                </p>
+                                <!-- Các nút hành động -->
+                                <div class="m-t-10">
+                                    <a th:href="@{'/users/profile/' + ${user.id}}" class="btn btn-info btn-sm">
+                                        <i class="fa fa-user"></i> Profile
+                                    </a>
+                                    <a th:href="@{'/users/edit/' + ${user.id}}" class="btn btn-warning btn-sm">
+                                        <i class="fa fa-edit"></i> Edit
+                                    </a>
+                                    <a th:href="@{'/users/delete/' + ${user.id}}"
+                                       class="btn btn-danger btn-sm"
+                                       onclick="return confirm('Bạn có chắc chắn muốn xóa người dùng này?');">
+                                        <i class="fa fa-trash"></i> Delete
+                                    </a>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /.row -->
+
+
+        </div>
+        <!-- /.container-fluid -->
+        <footer class="footer text-center"> 2025 &copy; Smart Deport </footer>
+    </div>
+    <!-- /#page-wrapper -->
+</div>
+
+</div>
+<!-- Nhúng JS dùng chung -->
+<div th:replace="common/fragments :: js-scripts"></div>
+</body>
+
+</html>

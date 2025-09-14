@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Create Order</title>
+</head>
+<body>
+<h1>Create New Order</h1>
+<p th:if="${error}" th:text="${error}" style="color: red;"></p>
+<form th:action="@{/orders}" th:object="${order}" method="post">
+    <label>Source Warehouse ID: <input type="number" th:field="*{warehouse.id}" required /></label><br>
+    <label>Status: <input type="text" th:field="*{status}" /></label><br>
+    <label>Type:
+        <select th:field="*{type}" required>
+            <option value="EXPRESS">Express</option>
+            <option value="MULTI_STOP">Multi-Stop</option>
+        </select>
+    </label><br>
+    <label>Destination Warehouse IDs (comma-separated, e.g., 2,3,4): <input type="text" th:field="*{destWarehouseIds}" required /></label><br>
+    <label>Driver ID: <input type="number" th:field="*{driverId}" /></label><br>
+    <button type="submit">Create</button>
+</form>
+<a href="/orders">Back to List</a>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html >
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="common/fragments::head"></head>
+
+
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+    <!-- Page Content -->
+    <div th:replace="common/fragments::div-right"></div>
+
+</div>
+<!-- Nhúng JS dùng chung -->
+<div th:replace="common/fragments :: js-scripts"></div>
+</body>
+
+</html>

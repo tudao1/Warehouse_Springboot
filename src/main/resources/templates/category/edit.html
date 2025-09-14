@@ -1,0 +1,7 @@
+<h1>Sửa danh mục</h1>
+<form th:action="@{/category/edit/{id}(id=${category.id})}" th:object="${category}" method="post">
+    ID: <input type="number" th:field="*{id}" readonly><br>
+    Tên: <input type="text" th:field="*{name}" required><br>
+    Ghi chú: <input type="text" th:field="*{note}"><br>
+    <button type="submit">Cập nhật</button>
+</form>

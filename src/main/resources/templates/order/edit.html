@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Chi tiết đơn</title></head>
+<body>
+<h1>Chi tiết đơn hàng</h1>
+<p>ID: <span th:text="${order.id}"></span></p>
+<p>Kho: <span th:text="${order.warehouseId}"></span></p>
+<p>Loại: <span th:text="${order.type}"></span></p>
+<p>Trạng thái: <span th:text="${order.status}"></span></p>
+<p>Tổng tiền: <span th:text="${order.totalAmount}"></span></p>
+<p>Phí ship: <span th:text="${order.shippingFee}"></span></p>
+<a th:href="@{/orders/list}">← Quay lại</a>
+</body>
+</html>

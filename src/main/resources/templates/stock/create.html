@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<body>
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <div th:replace="common/fragments::div-left-nav"></div>
+
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+
+            <div class="row bg-title">
+                <div class="col-lg-6">
+                    <h4 class="page-title">Thêm mới Stock</h4>
+                </div>
+                <div class="col-lg-6 text-right">
+                    <a th:href="@{/stocks/list}" class="btn btn-secondary btn-rounded">
+                        <i class="ti-arrow-left"></i> Quay lại
+                    </a>
+                </div>
+            </div>
+
+            <div class="card shadow rounded-2xl">
+                <div class="card-body">
+                    <form th:action="@{/stocks/create}" method="post" th:object="${stock}">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Kho hàng</label>
+                            <select class="form-control" th:field="*{warehouseId}">
+                                <option value="" disabled selected>-- Chọn kho --</option>
+                                <option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.name}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Sản phẩm</label>
+                            <select class="form-control" th:field="*{productId}">
+                                <option value="" disabled selected>-- Chọn sản phẩm --</option>
+                                <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Số lượng</label>
+                            <input type="number" class="form-control" th:field="*{quantity}" min="0"/>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-rounded">
+                            <i class="ti-save"></i> Lưu Stock
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+        <footer class="footer text-center">2025 &copy; Smart Deport</footer>
+    </div>
+</div>
+<div th:replace="common/fragments::js-scripts"></div>
+</body>
+</html>

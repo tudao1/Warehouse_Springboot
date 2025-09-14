@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <!-- Tiêu đề -->
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Danh sách tài xế</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12 text-right">
+                    <a th:href="@{/drivers/create}" class="btn btn-info btn-rounded waves-effect waves-light">
+                        + Thêm Tài Xế
+                    </a>
+                </div>
+            </div>
+
+            <!-- Thông báo -->
+            <div th:if="${message}" class="alert alert-success" role="alert">
+                <span th:text="${message}"></span>
+            </div>
+
+            <!-- Danh sách -->
+            <div class="row">
+                <div class="col-md-4 col-sm-6" th:each="driver : ${drivers}">
+                    <div class="white-box">
+                        <h3 class="box-title"
+                            th:text="${driver.user != null ? driver.user.fullName : 'Chưa gán người dùng'}">
+                            Tên tài xế
+                        </h3>
+                        <p><strong>Email:</strong>
+                            <span th:text="${driver.user != null ? driver.user.email : 'N/A'}"></span>
+                        </p>
+                        <p><strong>Vị trí hiện tại:</strong>
+                            <span th:text="${driver.currentLat != null ? driver.currentLat : 'N/A'}"></span>,
+                            <span th:text="${driver.currentLng != null ? driver.currentLng : 'N/A'}"></span>
+                        </p>
+                        <p><strong>Điểm số:</strong>
+                            <span th:text="${driver.score != null ? driver.score : 0}"></span>
+                        </p>
+                        <p><strong>Trạng thái:</strong>
+                            <span th:text="${driver.status != null ? driver.status : 'OFFLINE'}"></span>
+                        </p>
+
+                        <div class="btn-group">
+                            <a th:href="@{/drivers/edit/{id}(id=${driver.id})}"
+                               class="btn btn-warning btn-sm">Sửa</a>
+                            <a th:href="@{/drivers/delete/{id}(id=${driver.id})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Xóa tài xế này?');">Xóa</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <footer class="footer text-center"> 2025 &copy; Warehouse Logistics </footer>
+    </div>
+</div>
+
+<div th:replace="common/fragments::js-scripts"></div>
+</body>
+</html>

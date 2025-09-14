@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<body>
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+
+            <!-- Tiêu đề trang -->
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Quản lý Stock</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12 text-right">
+                    <a th:href="@{/stocks/create}" class="btn btn-info btn-rounded waves-effect waves-light">
+                        + Thêm Stock
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hiển thị thông báo -->
+            <div th:if="${message}" class="alert alert-success" role="alert">
+                <span th:text="${message}"></span>
+            </div>
+
+            <!-- Gom nhóm theo kho -->
+            <div th:each="entry : ${stocksGroupedByWarehouse}">
+                <div class="card shadow rounded-2xl mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="ti-home"></i>
+                            Kho: <span th:text="${entry.key}"></span>
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered align-middle">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-center">Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="s : ${entry.value}">
+                                    <td>
+                                        <span class="badge bg-success" th:text="${s.product != null ? s.product.name : 'Không rõ'}"></span>
+                                    </td>
+                                    <td class="text-center fw-bold" th:text="${s.quantity}"></td>
+                                    <td class="text-center">
+                                        <a th:href="@{'/stocks/edit/' + ${s.id}}" class="btn btn-warning btn-sm">
+                                            <i class="ti-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/stocks/delete/' + ${s.id}}"
+                                           onclick="return confirm('Xóa stock này?')"
+                                           class="btn btn-danger btn-sm">
+                                            <i class="ti-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /.gom nhóm -->
+
+        </div>
+        <!-- /.container-fluid -->
+
+        <footer class="footer text-center"> 2025 &copy; Smart Deport </footer>
+    </div>
+</div>
+
+<div th:replace="common/fragments::js-scripts"></div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="common/fragments::head">
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .product-card {
+            border-radius: 12px;
+            border: 1px solid #eee;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: #f9f9f9;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-card .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .product-card p {
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        /* Màu pastel luân phiên */
+        .pastel-1 { background-color: #fef6f6; } /* Hồng nhạt */
+        .pastel-2 { background-color: #f6f9ff; } /* Xanh nhạt */
+        .pastel-3 { background-color: #fffdf6; } /* Vàng nhạt */
+        .pastel-4 { background-color: #f9f6ff; } /* Tím nhạt */
+    </style>
+</head>
+
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+
+            <!-- Tiêu đề trang -->
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Danh sách sản phẩm</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+                    <a th:href="@{/products/create}"
+                       class="btn btn-success pull-right m-l-20 btn-rounded waves-effect waves-light">
+                        <i class="fa fa-plus"></i> Thêm sản phẩm
+                    </a>
+                    <ol class="breadcrumb">
+                        <li><a th:href="@{/}">Dashboard</a></li>
+                        <li class="active">Products</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Danh sách sản phẩm -->
+            <div class="row">
+                <div class="col-md-4 col-lg-3 mb-4"
+                     th:each="product, iterStat : ${products}">
+                    <div class="card h-100 product-card"
+                         th:classappend="${iterStat.index % 4 == 0 ? 'pastel-1' :
+                                          iterStat.index % 4 == 1 ? 'pastel-2' :
+                                          iterStat.index % 4 == 2 ? 'pastel-3' : 'pastel-4'}">
+                        <div class="card-body d-flex flex-column">
+                            <!-- Tên sản phẩm -->
+                            <h5 class="card-title text-truncate mb-3" th:text="${product.name}">Tên sản phẩm</h5>
+
+                            <!-- Thông tin -->
+                            <p class="mb-1"><strong>Cân nặng:</strong> <span th:text="${product.weight}">0</span> kg</p>
+                            <p class="mb-1"><strong>Giá:</strong> <span th:text="${product.price}">0</span> VNĐ</p>
+                            <p class="mb-3"><strong>Danh mục:</strong>
+                                <span th:text="${product.category != null ? product.category.name : 'Không có'}">Không có</span>
+                            </p>
+
+                            <!-- Action buttons -->
+                            <div class="mt-auto">
+                                <a th:href="@{/products/edit/{id}(id=${product.id})}"
+                                   class="btn btn-outline-warning btn-sm mr-2">
+                                    <i class="fa fa-edit"></i> Sửa
+                                </a>
+                                <a th:href="@{/products/delete/{id}(id=${product.id})}"
+                                   class="btn btn-outline-danger btn-sm"
+                                   onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                                    <i class="fa fa-trash"></i> Xóa
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /row -->
+        </div>
+        <!-- /.container-fluid -->
+
+        <footer class="footer text-center"> 2025 &copy; Smart Deport </footer>
+    </div>
+    <!-- /#page-wrapper -->
+</div>
+
+<!-- Nhúng JS dùng chung -->
+<div th:replace="common/fragments::js-scripts"></div>
+
+</body>
+</html>

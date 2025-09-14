@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tạo đơn hàng</title>
+    <meta charset="UTF-8"/>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: inline-block; width: 150px; }
+        input, select { padding: 5px; width: 200px; }
+        .item-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        .error { color: red; }
+        button { padding: 10px 20px; }
+    </style>
+    <script>
+        let itemIndex = 0;
+        function addItemRow() {
+            const container = document.getElementById('items-container');
+            const row = document.createElement('div');
+            row.className = 'item-row';
+            row.innerHTML = `
+                <select name="items[${itemIndex}].product.id" required>
+                    <option value="">Chọn sản phẩm</option>
+                </select>
+                <input type="number" name="items[${itemIndex}].quantity" min="1" placeholder="Số lượng" required/>
+                <button type="button" onclick="removeItemRow(this)">Xóa</button>
+            `;
+            container.appendChild(row);
+            loadProducts(row.querySelector('select'));
+            itemIndex++;
+        }
+
+        function removeItemRow(button) {
+            button.parentElement.remove();
+        }
+
+        function loadProducts(select) {
+            const warehouseId = document.querySelector('#warehouseId').value;
+            if (!warehouseId) {
+                select.innerHTML = '<option value="">Chọn kho nguồn trước</option>';
+                return;
+            }
+            console.log('Loading products for warehouseId:', warehouseId); // Debug
+            fetch(`/orders/api/warehouse/${warehouseId}/products`)
+                .then(response => {
+                    console.log('Response status:', response.status); // Debug
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(products => {
+                    console.log('Products received:', products); // Debug
+                    select.innerHTML = '<option value="">Chọn sản phẩm</option>';
+                    if (products.length === 0) {
+                        select.innerHTML += '<option value="">Không có sản phẩm trong kho</option>';
+                    } else {
+                        products.forEach(product => {
+                            const option = document.createElement('option');
+                            option.value = product.id;
+                            option.textContent = product.name;
+                            select.appendChild(option);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading products:', error);
+                    select.innerHTML = '<option value="">Lỗi khi tải sản phẩm</option>';
+                });
+        }
+
+        function updateProductLists() {
+            const selects = document.querySelectorAll('select[name$=".productId"]');
+            selects.forEach(loadProducts);
+        }
+
+        function toggleDestinationField() {
+            const type = document.querySelector('select[name="type"]').value;
+            const destinationSelect = document.querySelector('select[name="destinationWarehouseIds[]"]');
+            destinationSelect.multiple = type !== 'EXPRESS';
+            destinationSelect.size = type === 'EXPRESS' ? 1 : 5;
+        }
+
+        window.onload = function() {
+            addItemRow();
+            toggleDestinationField();
+            document.querySelector('select[name="type"]').addEventListener('change', toggleDestinationField);
+            document.querySelector('#warehouseId').addEventListener('change', updateProductLists);
+        };
+    </script>
+</head>
+<body>
+<h2>Tạo đơn hàng mới</h2>
+<form th:action="@{/orders/create}" method="post" th:object="${order}">
+    <div class="form-group">
+        <label for="warehouseId">Kho nguồn:</label>
+        <select th:field="*{warehouseId}" id="warehouseId" name="warehouseId" required>
+            <option value="">Chọn kho nguồn</option>
+            <option th:each="warehouse : ${warehouses}"
+                    th:value="${warehouse.id}"
+                    th:text="${warehouse.name}"></option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="type">Loại đơn:</label>
+        <select name="type" id="type" required>
+            <option value="EXPRESS">EXPRESS</option>
+            <option value="TRANSFER">TRANSFER</option>
+            <option value="SALE">SALE</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="destinationWarehouseIds">Kho đích:</label>
+        <select name="destinationWarehouseIds[]" id="destinationWarehouseIds" required>
+            <option value="">Chọn kho đích</option>
+            <option th:each="warehouse : ${warehouses}"
+                    th:value="${warehouse.id}"
+                    th:text="${warehouse.name}"></option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Mặt hàng:</label>
+        <div id="items-container"></div>
+        <button type="button" onclick="addItemRow()">Thêm mặt hàng</button>
+    </div>
+    <div class="form-group">
+        <label for="totalAmount">Tổng giá trị:</label>
+        <input type="number" th:field="*{totalAmount}" id="totalAmount" name="totalAmount" step="0.01" value="0.0"/>
+    </div>
+    <div class="form-group">
+        <button type="submit">Tạo đơn</button>
+        <a th:href="@{/orders/list}">Quay lại danh sách</a>
+    </div>
+    <div class="error" th:if="${#fields.hasErrors('all')}" th:errors="*"></div>
+</form>
+</body>
+</html>

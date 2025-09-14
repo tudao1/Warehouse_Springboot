@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <!-- Tiêu đề trang -->
+        <div class="row bg-title">
+            <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                <h4 class="page-title">Danh sách đơn hàng</h4>
+            </div>
+            <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+                <a th:href="@{/orders/create}"
+                   class="btn btn-success pull-right m-l-20 btn-rounded waves-effect waves-light">
+                    <i class="fa fa-plus"></i> Thêm sản phẩm
+                </a>
+                <ol class="breadcrumb">
+                    <li><a th:href="@{/index}">Dashboard</a></li>
+                    <li class="active">ORDER</li>
+                </ol>
+            </div>
+        </div>
+
+            <table class="table table-bordered table-striped">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Kho nguồn</th>
+                    <th>Loại đơn</th>
+                    <th>Trạng thái</th>
+                    <th>Kho đích</th>
+                    <th>Phí vận chuyển</th>
+                    <th>Tổng giá trị</th>
+                    <th>Ngày tạo</th>
+                    <th>Mặt hàng</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order, stopStat : ${orders}">
+                    <td th:text="${order.id}"></td>
+                    <td th:text="${order.sourceWarehouse?.name} ?: 'N/A'"></td>
+                    <td th:text="${order.type}"></td>
+                    <td th:text="${order.status}"></td>
+                    <td>
+                        <span th:if="${order.type == 'EXPRESS'}" th:text="${order.destinationWarehouseId}"></span>
+                        <span th:if="${order.type != 'EXPRESS'}">
+                            <span th:each="stop, stopStat : ${order.orderGroup?.orderStops}">
+                                <span th:text="${stop.warehouseId} + ' (' + ${stop.stopOrder} + ')'"></span>
+                                <span th:if="${!stopStat.last}">, </span>
+                            </span>
+                        </span>
+                    </td>
+                    <td th:text="${#numbers.formatDecimal(order.shippingFee, 0, 'COMMA', 2, 'POINT')} + ' VNĐ'"></td>
+                    <td th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 2, 'POINT')} + ' VNĐ'"></td>
+                    <td th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td>
+                        <ul>
+                            <li th:each="item : ${order.items}">
+                                <span th:text="${item.product?.name} + ' (x' + ${item.quantity} + ')'"></span>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr th:if="${orders.isEmpty}">
+                    <td colspan="9">Không có đơn hàng nào.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <footer class="footer text-center"> 2025 &copy; Warehouse Logistics </footer>
+</div>
+</div>
+
+<div th:replace="common/fragments::js-scripts"></div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<body>
+<div id="wrapper">
+    <nav th:replace="common/fragments::nav"></nav>
+    <div th:replace="common/fragments::div-left-nav"></div>
+
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <div class="row bg-title">
+                <div class="col-lg-12"><h4 class="page-title">Vị trí các tài xế</h4></div>
+            </div>
+            <div class="row flex-grow">
+                <div class="col-md-12">
+                    <div id="map" style="width:100%; height:500px; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="common/fragments::js-scripts"></div>
+
+<!-- Leaflet CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+
+<style>
+    #map { flex-grow: 1; min-height: 300px; }
+    .driver-tooltip { background:#28a745; color:#fff; font-size:12px; padding:5px; border-radius:4px; }
+    .leaflet-popup-content { font-size:13px; color:#333; }
+    .leaflet-popup-content strong { color:#28a745; }
+    .custom-marker { transition: transform .2s; }
+    .custom-marker:hover { transform: scale(1.2); }
+</style>
+
+<!-- Inject JSON -->
+<script type="application/json" id="driversData" th:utext="${driversJson}">[]</script>
+
+<script>
+    let drivers;
+    try {
+        drivers = JSON.parse(document.getElementById('driversData').textContent || '[]');
+    } catch (e) {
+        console.error("Parse error:", e);
+        drivers = [];
+    }
+    console.log("Drivers data:", drivers);
+
+    const map = L.map('map').setView([21.0285, 105.8542], 6);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    const markers = L.markerClusterGroup();
+
+    // Định nghĩa icon tài xế (mặc định)
+    const driverIcon = L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/3202/3202926.png', // icon tài xế xe máy
+        iconSize: [40, 40],    // kích thước icon
+        iconAnchor: [20, 40],  // điểm gắn vào map
+        popupAnchor: [0, -40]  // popup hiển thị phía trên
+    });
+
+    // Nếu muốn nhiều trạng thái, có thể chuẩn bị thêm icon ở đây:
+    const driverIconOnline = driverIcon;
+    const driverIconOffline = L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/744/744465.png', // ví dụ icon người
+        iconSize: [35, 35],
+        iconAnchor: [17, 35],
+        popupAnchor: [0, -35]
+    });
+
+    drivers.forEach(d => {
+        if (d.currentLat != null && d.currentLng != null) {
+
+            // Chọn icon theo trạng thái (nếu muốn)
+            let iconToUse = driverIcon;
+            if (d.status && d.status.toLowerCase() === "offline") {
+                iconToUse = driverIconOffline;
+            }
+
+            const marker = L.marker([d.currentLat, d.currentLng], {
+                icon: iconToUse,
+                className: 'custom-marker'
+            });
+
+            marker.bindPopup(
+                `<strong>ID:</strong> ${d.id ?? 'N/A'}<br>
+         <strong>Tên:</strong> ${d.fullName ?? 'N/A'}<br>
+         <strong>Tọa độ:</strong> ${d.currentLat}, ${d.currentLng}<br>
+         <strong>Trạng thái:</strong> ${d.status ?? 'N/A'}<br>
+         <strong>Điểm số:</strong> ${d.score ?? 0}`
+            );
+
+            marker.bindTooltip(d.fullName || "N/A", {direction:'top', className:'driver-tooltip'});
+            markers.addLayer(marker);
+        }
+    });
+
+    map.addLayer(markers);
+    if (markers.getLayers().length > 0) {
+        map.fitBounds(markers.getBounds(), { padding: [50, 50] });
+    }
+</script>
+</body>
+</html>

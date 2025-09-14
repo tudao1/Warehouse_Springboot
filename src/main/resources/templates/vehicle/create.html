@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<body>
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+
+    <nav th:replace="common/fragments::nav"></nav>
+    <div th:replace="common/fragments::div-left-nav"></div>
+
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <!-- Tiêu đề -->
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Thêm phương tiện</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12 text-right">
+                    <a th:href="@{/vehicles/list}" class="btn btn-default btn-rounded">Quay lại</a>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="white-box">
+                        <form th:action="@{/vehicles/create}" th:object="${vehicle}" method="post">
+                            <div class="form-group">
+                                <label>Biển số</label>
+                                <input type="text" th:field="*{licensePlate}" class="form-control" required />
+                            </div>
+
+                            <div class="form-group">
+                                <label>Loại xe</label>
+                                <select th:field="*{type}" class="form-control" required>
+                                    <option value="">-- Chọn loại xe --</option>
+                                    <option value="TRUCK">Xe tải</option>
+                                    <option value="VAN">Xe van</option>
+                                    <option value="MOTORBIKE">Xe máy</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Sức chứa (kg)</label>
+                                <input type="number" th:field="*{capacity}" class="form-control" min="0" />
+                            </div>
+
+                            <div class="form-group">
+                                <label>Tài xế</label>
+                                <select th:field="*{driverId}" class="form-control">
+                                    <option value="">-- Chọn tài xế --</option>
+                                    <option th:each="d : ${drivers}"
+                                            th:value="${d.id}"
+                                            th:text="${d.user.fullName}"></option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Trạng thái</label>
+                                <select th:field="*{status}" class="form-control">
+                                    <option value="ACTIVE">ACTIVE</option>
+                                    <option value="INACTIVE">INACTIVE</option>
+                                    <option value="MAINTENANCE">MAINTENANCE</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn btn-success btn-rounded">Lưu</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <footer class="footer text-center">2025 &copy; Warehouse Logistics</footer>
+    </div>
+</div>
+<div th:replace="common/fragments::js-scripts"></div>
+</body>
+</html>

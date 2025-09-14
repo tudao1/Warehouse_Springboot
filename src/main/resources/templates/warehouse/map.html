@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <!-- Tiêu đề -->
+            <div class="row bg-title">
+                <div class="col-lg-12">
+                    <h4 class="page-title">Vị trí các kho</h4>
+                </div>
+            </div>
+
+            <!-- Nội dung -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div id="map" style="height: 600px; width: 100%; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"></div>
+                </div>
+            </div>
+        </div>
+        <!-- /.container-fluid -->
+        <footer class="footer text-center">2025 &copy; Smart Deport</footer>
+    </div>
+    <!-- /#page-wrapper -->
+</div>
+<!-- /#wrapper -->
+
+<!-- Nhúng JS dùng chung -->
+<div th:replace="common/fragments::js-scripts"></div>
+
+<!-- Leaflet CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+
+<!-- CSS tùy chỉnh cho bản đồ -->
+<style>
+    .warehouse-tooltip {
+        background-color: #007bff;
+        color: white;
+        font-size: 12px;
+        padding: 5px;
+        border-radius: 4px;
+    }
+    .leaflet-popup-content {
+        font-size: 13px;
+        color: #333;
+    }
+    .leaflet-popup-content strong {
+        color: #007bff;
+    }
+    .custom-marker {
+        transition: transform 0.2s;
+    }
+    .custom-marker:hover {
+        transform: scale(1.2);
+    }
+</style>
+
+<!-- Script hiển thị map -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    let warehouses = /*[[${warehouses}]]*/ [];
+
+    // Khởi tạo bản đồ
+    let map = L.map('map').setView([21.0285, 105.8542], 6); // Trung tâm Hà Nội, zoom level 6
+
+    // Thêm tile layer từ OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // Nhóm markers với clustering
+    let markers = L.markerClusterGroup({
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: true,
+        zoomToBoundsOnClick: true
+    });
+
+    // Thêm markers cho từng kho
+    warehouses.forEach(function(wh) {
+        if (wh.lat && wh.lng) {
+            let marker = L.marker([wh.lat, wh.lng], {
+                icon: L.icon({
+                    iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+                    iconSize: [25, 41],
+                    iconAnchor: [12, 41],
+                    popupAnchor: [1, -34],
+                    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+                    shadowSize: [41, 41]
+                }),
+                className: 'custom-marker'
+            });
+
+            // Thêm popup chi tiết
+            marker.bindPopup(
+                '<strong>Tên kho:</strong> ' + wh.name + '<br>' +
+                '<strong>Địa chỉ:</strong> ' + (wh.address || 'N/A') + '<br>' +
+                '<strong>Khu vực:</strong> ' + (wh.region || 'N/A') + '<br>' +
+                '<strong>Tọa độ:</strong> ' + wh.lat + ', ' + wh.lng
+            );
+
+            // Thêm tooltip với tên kho
+            marker.bindTooltip(wh.name, {
+                permanent: false,
+                direction: 'top',
+                className: 'warehouse-tooltip'
+            });
+
+            markers.addLayer(marker);
+        }
+    });
+
+    // Thêm nhóm markers vào bản đồ
+    map.addLayer(markers);
+
+    // Tự động zoom để fit tất cả markers
+    if (warehouses.length > 0) {
+        let bounds = markers.getBounds();
+        map.fitBounds(bounds, { padding: [50, 50] });
+    }
+    /*]]>*/
+</script>
+</body>
+</html>

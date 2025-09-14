@@ -1,0 +1,162 @@
+<!DOCTYPE html >
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="common/fragments::head"></head>
+<!-- Leaflet CSS + Fullscreen Plugin + Geocoder CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<link rel="stylesheet" href="https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+
+
+
+
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+    <!--Page-Content-->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Add Patient</h4> </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12"> <a href="https://themeforest.net/item/elite-admin-responsive-dashboard-web-app-kit-/16750820" target="_blank" class="btn btn-danger pull-right m-l-20 btn-rounded btn-outline hidden-xs hidden-sm waves-effect waves-light">Buy Now</a>
+                    <ol class="breadcrumb">
+                        <li><a href="index.html">Hospital</a></li>
+                        <li class="active">Add Patient</li>
+                    </ol>
+                </div>
+                <!-- /.col-lg-12 -->
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="white-box">
+                        <h3 class="box-title">Thêm Kho</h3>
+                        <form th:action="@{/warehouses/create}" th:object="${warehouse}" method="post" class="form-material form-horizontal">
+
+                            <!-- Tên kho -->
+                            <div class="form-group">
+                                <label class="col-md-12">Tên kho</label>
+                                <div class="col-md-12">
+                                    <input type="text" th:field="*{name}" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <!-- Địa chỉ -->
+                            <div class="form-group">
+                                <label class="col-md-12">Địa chỉ</label>
+                                <div class="col-md-12">
+                                    <input type="text" th:field="*{address}" class="form-control">
+                                </div>
+                            </div>
+
+                            <!-- Khu vực -->
+                            <div class="form-group">
+                                <label class="col-md-12">Khu vực</label>
+                                <div class="col-md-12">
+                                    <input type="text" th:field="*{region}" class="form-control">
+                                </div>
+                            </div>
+
+                            <!-- Bản đồ OpenStreetMap -->
+                            <div class="form-group">
+                                <label class="col-md-12">Chọn vị trí trên bản đồ</label>
+                                <div class="col-md-12">
+                                    <div id="map" style="height: 600px; width: 100%; border: 2px solid #ccc; border-radius: 8px;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Tọa độ ẩn -->
+                            <input type="hidden" th:field="*{lat}" id="lat">
+                            <input type="hidden" th:field="*{lng}" id="lng">
+
+                            <br>
+                            <button type="submit" class="btn btn-success">Lưu kho</button>
+                            <a th:href="@{/warehouses/list}" class="btn btn-default">Quay lại</a>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- /.container-fluid -->
+        <footer class="footer text-center"> 2025 &copy; Smart Deport </footer>
+    </div>
+    <!-- /#page-wrapper -->
+</div>
+<!-- /#wrapper -->
+<!-- jQuery -->
+</div>
+<!-- Nhúng JS dùng chung -->
+<div th:replace="common/fragments :: js-scripts"></div>
+<!-- Leaflet JS + Fullscreen Plugin + Geocoder Plugin -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js"></script>
+<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const defaultLat = 21.0278; // Hà Nội
+        const defaultLng = 105.8342;
+
+        // Khởi tạo bản đồ với fullscreen
+        const map = L.map('map', {
+            fullscreenControl: true,
+            fullscreenControlOptions: { position: 'topleft' }
+        }).setView([defaultLat, defaultLng], 15);
+
+        // Thêm layer OSM
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 22,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        let marker;
+
+        // Thêm thanh tìm kiếm
+        const geocoder = L.Control.geocoder({
+            defaultMarkGeocode: false
+        })
+            .on('markgeocode', function(e) {
+                const latlng = e.geocode.center;
+
+                // Di chuyển map
+                map.setView(latlng, 17);
+
+                // Xóa marker cũ
+                if (marker) marker.remove();
+
+                // Đặt marker mới
+                marker = L.marker(latlng).addTo(map);
+
+                // Gán tọa độ vào input
+                document.getElementById("lat").value = latlng.lat;
+                document.getElementById("lng").value = latlng.lng;
+            })
+            .addTo(map);
+
+        // Bắt sự kiện click trên map
+        map.on('click', function (e) {
+            const lat = e.latlng.lat;
+            const lng = e.latlng.lng;
+
+            if (marker) marker.remove();
+            marker = L.marker([lat, lng]).addTo(map);
+
+            document.getElementById("lat").value = lat;
+            document.getElementById("lng").value = lng;
+        });
+    });
+</script>
+
+
+</body>
+
+</html>

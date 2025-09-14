@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments :: head"></head>
+<body>
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+    <!-- Navigation -->
+    <nav th:replace="common/fragments :: nav"></nav>
+    <!-- Left Sidebar -->
+    <div th:replace="common/fragments :: div-left-nav"></div>
+
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Profile</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12">
+                    <ol class="breadcrumb">
+                        <li><a th:href="@{/users/list}">Người Dùng</a></li>
+                        <li class="active">Profile</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="row">
+                <div class="col-md-4 col-xs-12">
+                    <div class="white-box">
+                        <div class="user-bg">
+                            <img width="100%" alt="user" th:src="@{/plugins/images/large/img1.jpg}">
+                            <div class="overlay-box">
+                                <div class="user-content">
+                                    <a href="javascript:void(0)">
+                                        <img th:src="@{/plugins/images/users/d1.jpg}"
+                                             class="thumb-lg img-circle" alt="img">
+                                    </a>
+                                    <h4 class="text-white" th:text="${user.fullName}">John Doe</h4>
+                                    <h5 class="text-white" th:text="${user.email}">john@example.com</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="user-btm-box">
+                            <div class="col-md-4 col-sm-4 text-center">
+                                <p class="text-muted">Phone</p>
+                                <h4 th:text="${profileUser.phone != null ? profileUser.phone : 'N/A'}"></h4>
+                            </div>
+                            <div class="col-md-4 col-sm-4 text-center">
+                                <p class="text-muted">Role</p>
+                                <h4 th:text="${profileUser.role}"></h4>
+                            </div>
+                            <div class="col-md-4 col-sm-4 text-center">
+                                <p class="text-muted">Status</p>
+                                <h4 th:text="${profileUser.status}"></h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Details -->
+                <div class="col-md-8 col-xs-12">
+                    <div class="white-box">
+                        <h3 class="box-title">Thông Tin Chi Tiết</h3>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <tbody>
+                                <tr>
+                                    <th>Họ và Tên</th>
+                                    <td th:text="${profileUser.fullName}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Email</th>
+                                    <td th:text="${profileUser.email}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Số Điện Thoại</th>
+                                    <td th:text="${profileUser.phone != null ? profileUser.phone : 'Chưa cập nhật'}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Vai Trò</th>
+                                    <td th:text="${profileUser.role}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Trạng Thái</th>
+                                    <td th:text="${profileUser.status}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="m-t-20">
+                            <a th:href="@{/users/edit/{id}(id=${profileUser.id})}"
+                               class="btn btn-info waves-effect waves-light">
+                                <i class="fa fa-pencil"></i> Chỉnh Sửa
+                            </a>
+                            <a th:href="@{/users/list}" class="btn btn-inverse waves-effect waves-light">
+                                <i class="fa fa-arrow-left"></i> Quay lại
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /.row -->
+
+        </div>
+        <footer class="footer text-center">2025 &copy; Smart Deport</footer>
+    </div>
+</div>
+
+<div th:replace="common/fragments :: js-scripts"></div>
+</body>
+</html>

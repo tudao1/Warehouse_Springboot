@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{common/fragments::head}">
+    <meta charset="UTF-8"/>
+    <title>Driver Profile</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin=""/>
+    <style>
+        #map { height: 420px; width: 100%; }
+    </style>
+</head>
+<body>
+<div class="preloader"><div class="cssload-speeding-wheel"></div></div>
+<div id="wrapper">
+    <nav th:replace="~{common/fragments::nav}"></nav>
+    <div th:replace="~{common/fragments::div-left-nav}"></div>
+
+    <div id="page-wrapper">
+        <div class="container-fluid">
+
+            <div class="row bg-title">
+                <div class="col-lg-6">
+                    <h4 class="page-title">Hồ sơ tài xế</h4>
+                </div>
+                <div class="col-lg-6 text-right">
+                    <a th:href="@{/drivers/list}" class="btn btn-default">Quay lại</a>
+                </div>
+            </div>
+
+            <div class="white-box">
+                <h3 class="box-title" th:text="${driver.user != null ? driver.user.username : 'Driver #' + driver.id}">Driver</h3>
+                <p>Trạng thái: <span class="label label-info" th:text="${driver.status}">OFFLINE</span></p>
+                <p>Điểm: <strong th:text="${driver.score}">0</strong></p>
+                <p>Vị trí: <span th:text="${driver.currentLat}">N/A</span>, <span th:text="${driver.currentLng}">N/A</span></p>
+
+                <div id="map"
+                     th:attr="data-lat=${driver.currentLat},data-lng=${driver.currentLng}"></div>
+                <p class="text-muted m-t-10" th:if="${driver.currentLat} == null">Chưa có tọa độ để hiển thị.</p>
+            </div>
+
+        </div>
+        <footer class="footer text-center">2025 &copy; Warehouse Logistics</footer>
+    </div>
+</div>
+
+<div th:replace="~{common/fragments::js-scripts}"></div>
+<!-- Leaflet JS -->
+<script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<script>
+    (function initMap() {
+        var mapDiv = document.getElementById('map');
+        if (!mapDiv) return;
+
+        var lat = parseFloat(mapDiv.getAttribute('data-lat'));
+        var lng = parseFloat(mapDiv.getAttribute('data-lng'));
+
+        if (isNaN(lat) || isNaN(lng)) {
+            // không render map nếu chưa có tọa độ
+            mapDiv.style.display = 'none';
+            return;
+        }
+
+        var map = L.map('map').setView([lat, lng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        L.marker([lat, lng]).addTo(map)
+            .bindPopup('Vị trí hiện tại của tài xế')
+            .openPopup();
+    })();
+</script>
+</body>
+</html>

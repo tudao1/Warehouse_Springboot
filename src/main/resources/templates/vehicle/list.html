@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<body>
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <div th:replace="common/fragments::div-left-nav"></div>
+
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+
+            <!-- Tiêu đề -->
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Danh sách phương tiện</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12 text-right">
+                    <a th:href="@{/vehicles/create}" class="btn btn-info btn-rounded waves-effect waves-light">
+                        + Thêm phương tiện
+                    </a>
+                </div>
+            </div>
+
+            <!-- Thông báo -->
+            <div th:if="${message}" class="alert alert-success" role="alert">
+                <span th:text="${message}"></span>
+            </div>
+
+            <!-- Danh sách vehicles -->
+            <div class="row">
+                <div class="col-md-4 col-sm-6" th:each="v : ${vehicles}">
+                    <div class="white-box">
+                        <h3 class="box-title" th:text="${v.licensePlate}">Biển số</h3>
+                        <p><strong>Loại xe:</strong> <span th:text="${v.type}"></span></p>
+                        <p><strong>Sức chứa:</strong> <span th:text="${v.capacity}"></span> kg</p>
+                        <p><strong>Trạng thái:</strong> <span th:text="${v.status}"></span></p>
+                        <p><strong>Tài xế:</strong>
+                            <span th:text="${v.driver != null ? v.driver.user.fullName : 'Chưa gán'}"></span>
+                        </p>
+
+                        <div class="btn-group">
+                            <a th:href="@{/vehicles/edit/{id}(id=${v.id})}" class="btn btn-warning btn-sm">Sửa</a>
+                            <a th:href="@{/vehicles/delete/{id}(id=${v.id})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Xóa phương tiện này?');">Xóa</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- Footer -->
+        <footer class="footer text-center">2025 &copy; Warehouse Logistics</footer>
+    </div>
+</div>
+
+<div th:replace="common/fragments::js-scripts"></div>
+</body>
+</html>

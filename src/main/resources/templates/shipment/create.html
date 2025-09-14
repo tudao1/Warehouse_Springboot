@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tạo vận chuyển mới</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="container mt-4">
+    <h2>Tạo vận chuyển mới</h2>
+    <form th:action="@{/shipments/create}" th:object="${shipment}" method="post">
+        <div class="mb-3">
+            <label for="orderId" class="form-label">Đơn hàng</label>
+            <select th:field="*{orderId}" id="orderId" class="form-select" required>
+                <option value="">Chọn đơn hàng</option>
+                <option th:each="order : ${orders}" th:value="${order.id}" th:text="${order.id} + ' - ' + ${order.warehouse.name}"></option>
+            </select>
+            <div th:errors="*{orderId}" class="text-danger"></div>
+        </div>
+        <div class="mb-3">
+            <label for="driverId" class="form-label">Tài xế</label>
+            <select th:field="*{driverId}" id="driverId" class="form-select" required>
+                <option value="">Chọn tài xế</option>
+                <option th:each="driver : ${drivers}" th:value="${driver.id}" th:text="${driver.user.fullName}"></option>
+            </select>
+            <div th:errors="*{driverId}" class="text-danger"></div>
+        </div>
+        <div class="mb-3">
+            <label for="assignedAt" class="form-label">Thời gian gán</label>
+            <input th:field="*{assignedAt}" id="assignedAt" type="datetime-local" class="form-control"/>
+            <div th:errors="*{assignedAt}" class="text-danger"></div>
+        </div>
+        <div class="mb-3">
+            <label for="deliveredAt" class="form-label">Thời gian giao</label>
+            <input th:field="*{deliveredAt}" id="deliveredAt" type="datetime-local" class="form-control"/>
+            <div th:errors="*{deliveredAt}" class="text-danger"></div>
+        </div>
+        <button type="submit" class="btn btn-primary">Tạo</button>
+        <a th:href="@{/shipments/list}" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>
+</body>
+</html>

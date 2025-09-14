@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/fragments::head"></head>
+<body>
+<!-- Preloader -->
+<div class="preloader">
+    <div class="cssload-speeding-wheel"></div>
+</div>
+<div id="wrapper">
+
+    <!-- Navigation -->
+    <nav th:replace="common/fragments::nav"></nav>
+    <!-- Left navbar-header -->
+    <div th:replace="common/fragments::div-left-nav"></div>
+    <!-- Page Content -->
+    <div id="page-wrapper">
+        <div class="container-fluid">
+            <!-- Tiêu đề -->
+            <div class="row bg-title">
+                <div class="col-lg-3 col-md-4 col-sm-4 col-xs-12">
+                    <h4 class="page-title">Danh sách kho hàng</h4>
+                </div>
+                <div class="col-lg-9 col-sm-8 col-md-8 col-xs-12 text-right">
+                    <a th:href="@{/warehouses/create}" class="btn btn-info btn-rounded waves-effect waves-light">
+                        + Thêm Kho
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hiển thị thông báo -->
+            <div th:if="${message}" class="alert alert-success" role="alert">
+                <span th:text="${message}"></span>
+            </div>
+
+            <!-- Danh sách kho -->
+            <div class="row">
+                <div class="col-md-4 col-sm-6" th:each="warehouse : ${warehouses}">
+                    <div class="white-box">
+                        <h3 class="box-title" th:text="${warehouse.name}">Tên kho</h3>
+                        <p><strong>Địa chỉ:</strong> <span th:text="${warehouse.address}"></span></p>
+                        <p><strong>Khu vực:</strong> <span th:text="${warehouse.region}"></span></p>
+                        <p>
+                            <strong>Tọa độ:</strong>
+                            <span th:text="${warehouse.lat}"></span>,
+                            <span th:text="${warehouse.lng}"></span>
+                        </p>
+
+                        <!-- Nút thao tác -->
+                        <div class="btn-group">
+                            <a th:href="@{/warehouses/profile/{id}(id=${warehouse.id})}" class="btn btn-primary btn-sm">
+                                Xem
+                            </a>
+                            <a th:href="@{/warehouses/edit/{id}(id=${warehouse.id})}" class="btn btn-warning btn-sm">
+                                Sửa
+                            </a>
+                            <a th:href="@{/warehouses/delete/{id}(id=${warehouse.id})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Bạn có chắc chắn muốn xóa kho này?');">
+                                Xóa
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /.row -->
+        </div>
+        <!-- /.container-fluid -->
+
+        <footer class="footer text-center"> 2025 &copy; Smart Deport </footer>
+    </div>
+</div>
+
+<div th:replace="common/fragments::js-scripts"></div>
+</body>
+</html>
